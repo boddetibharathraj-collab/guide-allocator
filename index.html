@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Guide Allocator | Nexus</title>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800&display=swap');
+
+    :root {
+        --bg: #050816;
+        --bg2: #080d21;
+        --card: rgba(13, 21, 49, 0.78);
+        --card2: rgba(18, 28, 61, 0.82);
+        --cyan: #00f5ff;
+        --blue: #4d7cff;
+        --purple: #a855f7;
+        --pink: #ff3cac;
+        --green: #00ffb3;
+        --yellow: #ffd166;
+        --red: #ff5577;
+        --text: #edf4ff;
+        --muted: #8996b8;
+        --border: rgba(115, 145, 220, 0.20);
+        --shadow: 0 20px 70px rgba(0, 0, 0, .35);
+    }
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        min-height: 100vh;
+        color: var(--text);
+        font-family: 'Inter', sans-serif;
+        background:
+            radial-gradient(circle at 10% 10%, rgba(0,245,255,.10), transparent 28%),
+            radial-gradient(circle at 90% 10%, rgba(168,85,247,.12), transparent 30%),
+            radial-gradient(circle at 50% 100%, rgba(77,124,255,.10), transparent 35%),
+            var(--bg);
+        overflow-x: hidden;
+    }
+
+    /* Background grid */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        opacity: .25;
+        background-image:
+            linear-gradient(rgba(0,245,255,.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,245,255,.035) 1px, transparent 1px);
+        background-size: 50px 50px;
+        mask-image: linear-gradient(to bottom, black, transparent);
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: rgba(0,245,255,.035);
+        filter: blur(100px);
+        top: 15%;
+        left: 35%;
+        z-index: -1;
+        animation: floatGlow 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatGlow {
+        from { transform: translate(-80px, -40px); }
+        to { transform: translate(100px, 60px); }
+    }
+
+    .container {
+        width: min(1400px, 94%);
+        margin: auto;
+    }
+
+    /* Header */
+    header {
+        padding: 32px 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .logo {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 800;
+        color: #001116;
+        background: linear-gradient(135deg, var(--cyan), var(--blue));
+        box-shadow:
+            0 0 20px rgba(0,245,255,.35),
+            inset 0 0 20px rgba(255,255,255,.18);
+    }
+
+    .brand h1 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: clamp(20px, 3vw, 30px);
+        letter-spacing: 1px;
+    }
+
+    .brand p {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border: 1px solid var(--border);
+        border-radius: 30px;
+        background: rgba(10,18,42,.65);
+        color: var(--green);
+        font-size: 12px;
+    }
+
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 12px var(--green);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        50% { opacity: .3; }
+    }
+
+    /* Hero */
+    .hero {
+        padding: 45px 0 35px;
+        text-align: center;
+    }
+
+    .hero .eyebrow {
+        color: var(--cyan);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 11px;
+        letter-spacing: 3px;
+        margin-bottom: 14px;
+    }
+
+    .hero h2 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: clamp(30px, 6vw, 62px);
+        line-height: 1.1;
+        margin-bottom: 16px;
+        background: linear-gradient(
+            90deg,
+            #fff,
+            var(--cyan),
+            #fff,
+            var(--purple)
+        );
+        background-size: 300% auto;
+        -webkit-background-clip: text;
+        color: transparent;
+        animation: textShine 6s linear infinite;
+    }
+
+    @keyframes textShine {
+        to { background-position: 300% center; }
+    }
+
+    .hero p {
+        max-width: 700px;
+        margin: auto;
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    /* Cards */
+    .glass {
+        background: linear-gradient(
+            145deg,
+            rgba(17,28,62,.88),
+            rgba(7,13,32,.82)
+        );
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px);
+    }
+
+    .setup-card {
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .section-heading h3 {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 16px;
+    }
+
+    .section-heading span {
+        color: var(--muted);
+        font-size: 12px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .field label {
+        color: #aeb9d4;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    input, select {
+        width: 100%;
+        border: 1px solid rgba(115,145,220,.24);
+        background: rgba(3,8,23,.75);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 13px 14px;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        transition: .25s;
+    }
+
+    input::placeholder {
+        color: #4f5c7e;
+    }
+
+    input:focus, select:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(0,245,255,.08),
+                    0 0 18px rgba(0,245,255,.10);
+    }
+
+    .number-field {
+        grid-column: span 1;
+    }
+
+    /* Configuration */
+    .config-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    .panel {
+        padding: 25px;
+    }
+
+    .big-input {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .big-input input {
+        font-size: 20px;
+        font-family: 'Orbitron', sans-serif;
+        text-align: center;
+    }
+
+    .mini-icon {
+        min-width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(0,245,255,.08);
+        border: 1px solid rgba(0,245,255,.18);
+        font-size: 20px;
+    }
+
+    /* Buttons */
+    .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 22px;
+    }
+
+    button {
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-weight: 700;
+        border-radius: 12px;
+        padding: 12px 17px;
+        color: white;
+        transition: .25s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+    }
+
+    .primary {
+        background: linear-gradient(135deg, var(--cyan), var(--blue));
+        color: #001018;
+        box-shadow: 0 8px 25px rgba(0,245,255,.18);
+    }
+
+    .secondary {
+        background: rgba(255,255,255,.055);
+        border: 1px solid var(--border);
+    }
+
+    .purple-btn {
+        background: linear-gradient(135deg, var(--purple), var(--pink));
+    }
+
+    .green-btn {
+        background: linear-gradient(135deg, #00d084, #00a8ff);
+    }
+
+    .danger-btn {
+        background: rgba(255,70,100,.10);
+        color: #ff718b;
+        border: 1px solid rgba(255,70,100,.20);
+    }
+
+    /* Dynamic lists */
+    .list-area {
+        margin-top: 18px;
+        max-height: 450px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+
+    .list-area::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .list-area::-webkit-scrollbar-thumb {
+        background: rgba(0,245,255,.25);
+        border-radius: 10px;
+    }
+
+    .guide-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        animation: slideIn .3s ease;
+    }
+
+    .guide-number {
+        width: 35px;
+        color: var(--cyan);
+        font-family: 'Orbitron';
+        font-size: 11px;
+        text-align: center;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Team cards */
+    .teams-section {
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .teams-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 15px;
+    }
+
+    .team-card {
+        position: relative;
+        padding: 18px;
+        border-radius: 18px;
+        background:
+            linear-gradient(145deg, rgba(20,32,69,.8), rgba(5,11,29,.85));
+        border: 1px solid rgba(77,124,255,.18);
+        transition: .3s;
+        overflow: hidden;
+    }
+
+    .team-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--cyan), var(--purple), transparent);
+    }
+
+    .team-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(0,245,255,.4);
+        box-shadow: 0 15px 35px rgba(0,0,0,.25);
+    }
+
+    .team-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    .team-title strong {
+        font-family: 'Orbitron';
+        font-size: 13px;
+    }
+
+    .team-badge {
+        color: var(--cyan);
+        font-size: 10px;
+        padding: 5px 8px;
+        border-radius: 20px;
+        background: rgba(0,245,255,.07);
+        border: 1px solid rgba(0,245,255,.15);
+    }
+
+    .student-input {
+        margin-bottom: 8px;
+    }
+
+    .student-input input {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .team-meta {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 10px;
+    }
+
+    /* Allocation */
+    .allocation-section {
+        padding: 25px;
+        margin-bottom: 30px;
+    }
+
+    .allocation-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        max-width: 320px;
+    }
+
+    .allocation-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 16px;
+    }
+
+    .allocation-card {
+        position: relative;
+        padding: 20px;
+        border-radius: 18px;
+        border: 1px solid rgba(168,85,247,.2);
+        background:
+            radial-gradient(circle at 100% 0%, rgba(168,85,247,.12), transparent 30%),
+            rgba(8,14,34,.9);
+        overflow: hidden;
+        animation: resultIn .5s ease both;
+    }
+
+    @keyframes resultIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .allocation-card:nth-child(2n) {
+        border-color: rgba(0,245,255,.18);
+    }
+
+    .allocation-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .team-code {
+        font-family: 'Orbitron';
+        font-size: 12px;
+        color: var(--cyan);
+    }
+
+    .project-label {
+        color: var(--muted);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .guide-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border-radius: 30px;
+        background: linear-gradient(
+            135deg,
+            rgba(168,85,247,.17),
+            rgba(255,60,172,.08)
+        );
+        border: 1px solid rgba(168,85,247,.3);
+        color: #e5c8ff;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .guide-chip::before {
+        content: "●";
+        color: var(--green);
+        text-shadow: 0 0 10px var(--green);
+    }
+
+    .student-list {
+        display: grid;
+        gap: 6px;
+    }
+
+    .student-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #aeb9d4;
+        font-size: 11px;
+        padding: 7px 9px;
+        background: rgba(255,255,255,.025);
+        border-radius: 8px;
+    }
+
+    .student-item span {
+        width: 20px;
+        color: #526084;
+        font-family: 'Orbitron';
+        font-size: 9px;
+    }
+
+    /* Stats */
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .stat {
+        padding: 17px;
+        border-radius: 15px;
+        background: rgba(255,255,255,.025);
+        border: 1px solid var(--border);
+    }
+
+    .stat-label {
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .stat-value {
+        margin-top: 8px;
+        font-family: 'Orbitron';
+        font-size: 22px;
+        color: var(--cyan);
+    }
+
+    /* Empty */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+    }
+
+    .empty-icon {
+        font-size: 45px;
+        margin-bottom: 15px;
+        filter: drop-shadow(0 0 15px rgba(0,245,255,.3));
+    }
+
+    .empty-state h4 {
+        color: var(--text);
+        font-family: 'Orbitron';
+        margin-bottom: 8px;
+        font-size: 15px;
+    }
+
+    .empty-state p {
+        font-size: 12px;
+    }
+
+    /* Toast */
+    .toast {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+        z-index: 100;
+        padding: 14px 18px;
+        border-radius: 13px;
+        background: rgba(12,21,47,.95);
+        border: 1px solid rgba(0,245,255,.3);
+        box-shadow: 0 15px 40px rgba(0,0,0,.4);
+        color: white;
+        font-size: 12px;
+        transform: translateY(120px);
+        opacity: 0;
+        transition: .35s;
+    }
+
+    .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .toast.success {
+        border-color: rgba(0,255,179,.4);
+    }
+
+    .toast.error {
+        border-color: rgba(255,85,119,.4);
+    }
+
+    /* Footer */
+    footer {
+        padding: 25px 0 45px;
+        text-align: center;
+        color: #4e5b7a;
+        font-size: 10px;
+        letter-spacing: .5px;
+    }
+
+    /* Mobile */
+    @media(max-width: 900px) {
+        .form-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .config-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width: 600px) {
+        header {
+            align-items: flex-start;
+        }
+
+        .status {
+            display: none;
+        }
+
+        .hero {
+            padding-top: 30px;
+        }
+
+        .setup-card,
+        .panel,
+        .teams-section,
+        .allocation-section {
+            padding: 17px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .teams-grid,
+        .allocation-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .button-row button {
+            flex: 1;
+        }
+    }
+
+    /* Print */
+    @media print {
+        body {
+            background: white;
+            color: black;
+        }
+
+        body::before,
+        body::after,
+        header,
+        .hero,
+        .setup-card,
+        .config-grid,
+        .allocation-controls,
+        footer,
+        .toast {
+            display: none !important;
+        }
+
+        .allocation-section {
+            display: block !important;
+            box-shadow: none;
+            border: none;
+            background: white;
+        }
+
+        .allocation-card {
+            break-inside: avoid;
+            color: black;
+            border: 1px solid #ccc;
+            background: white;
+        }
+
+        .team-code,
+        .stat-value {
+            color: #111 !important;
+        }
+
+        .student-item,
+        .project-label {
+            color: #333;
+        }
+
+        .guide-chip {
+            color: #111;
+            border-color: #aaa;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header>
+        <div class="brand">
+            <div class="logo">NX</div>
+            <div>
+                <h1>NEXUS ALLOCATOR</h1>
+                <p>Final Year Project Management System</p>
+            </div>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            SYSTEM READY
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="eyebrow">SMART PROJECT MANAGEMENT // 01</div>
+        <h2>Guide Allocation<br>Engine</h2>
+        <p>
+            Create project teams, register students and faculty guides,
+            then use intelligent randomization to distribute guides fairly
+            across all final-year project teams.
+        </p>
+    </section>
+
+    <!-- COLLEGE DETAILS -->
+    <section class="setup-card glass">
+
+        <div class="section-heading">
+            <div>
+                <h3>01 // INSTITUTION PROFILE</h3>
+            </div>
+            <span>Project Configuration</span>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="field">
+                <label>College / University</label>
+                <input
+                    type="text"
+                    id="collegeName"
+                    placeholder="Enter college name"
+                >
+            </div>
+
+            <div class="field">
+                <label>Department</label>
+                <input
+                    type="text"
+                    id="department"
+                    placeholder="CSE / ECE / EEE..."
+                >
+            </div>
+
+            <div class="field">
+                <label>Academic Year</label>
+                <input
+                    type="text"
+                    id="academicYear"
+                    placeholder="2026 - 2027"
+                >
+            </div>
+
+            <div class="field">
+                <label>Project Type</label>
+                <select id="projectType">
+                    <option>Final Year Project</option>
+                    <option>Major Project</option>
+                    <option>Capstone Project</option>
+                    <option>Mini Project</option>
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- CONFIGURATION -->
+    <section class="config-grid">
+
+        <!-- TEAM CONFIG -->
+        <div class="panel glass">
+
+            <div class="section-heading">
+                <h3>02 // TEAM MATRIX</h3>
+                <span>Define project teams</span>
+            </div>
+
+            <div class="field">
+                <label>Number of Teams</label>
+
+                <div class="big-input">
+                    <div class="mini-icon">👥</div>
+                    <input
+                        type="number"
+                        id="teamCount"
+                        value="5"
+                        min="1"
+                        max="100"
+                    >
+                </div>
+            </div>
+
+            <div class="field" style="margin-top:15px;">
+                <label>Students Per Team</label>
+
+                <div class="big-input">
+                    <div class="mini-icon">🎓</div>
+                    <input
+                        type="number"
+                        id="studentsPerTeam"
+                        value="4"
+                        min="1"
+                        max="20"
+                    >
+                </div>
+            </div>
+
+            <div class="button-row">
+                <button class="primary" onclick="generateTeams()">
+                    ⚡ Generate Teams
+                </button>
+
+                <button class="secondary" onclick="clearTeams()">
+                    Clear
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- GUIDE CONFIG -->
+        <div class="panel glass">
+
+            <div class="section-heading">
+                <h3>03 // GUIDE NETWORK</h3>
+                <span>Faculty guide pool</span>
+            </div>
+
+            <div class="field">
+                <label>Number of Guides</label>
+
+                <div class="big-input">
+                    <div class="mini-icon">🧑‍🏫</div>
+                    <input
+                        type="number"
+                        id="guideCount"
+                        value="3"
+                        min="1"
+                        max="100"
+                        onchange="generateGuideInputs()"
+                    >
+                </div>
+            </div>
+
+            <div class="list-area" id="guideInputs"></div>
+
+            <div class="button-row">
+                <button class="secondary" onclick="generateGuideInputs()">
+                    ↻ Refresh Guide Fields
+                </button>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TEAMS -->
+    <section class="teams-section glass">
+
+        <div class="section-heading">
+            <div>
+                <h3>04 // STUDENT REGISTRY</h3>
+                <span>Enter students belonging to each project team</span>
+            </div>
+        </div>
+
+        <div id="teamsContainer">
+
+            <div class="empty-state">
+                <div class="empty-icon">🛰️</div>
+                <h4>Awaiting Team Configuration</h4>
+                <p>
+                    Select the number of teams and students,
+                    then click "Generate Teams".
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ALLOCATION -->
+    <section class="allocation-section glass">
+
+        <div class="allocation-controls">
+
+            <div class="section-heading" style="margin:0;">
+                <div>
+                    <h3>05 // ALLOCATION MATRIX</h3>
+                    <span>Randomized guide assignments</span>
+                </div>
+            </div>
+
+            <input
+                class="search-box"
+                type="text"
+                id="searchBox"
+                placeholder="🔍 Search team, student or guide..."
+                oninput="filterAllocations()"
+            >
+
+        </div>
+
+
+        <!-- STATS -->
+        <div class="stats">
+
+            <div class="stat">
+                <div class="stat-label">Teams</div>
+                <div class="stat-value" id="statTeams">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Students</div>
+                <div class="stat-value" id="statStudents">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Guides</div>
+                <div class="stat-value" id="statGuides">0</div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-label">Status</div>
+                <div class="stat-value" id="statStatus">—</div>
+            </div>
+
+        </div>
+
+
+        <div class="button-row">
+
+            <button class="purple-btn" onclick="allocateGuides()">
+                🎲 RANDOM ALLOCATE
+            </button>
+
+            <button class="secondary" onclick="copyAllocation()">
+                📋 Copy
+            </button>
+
+            <button class="green-btn" onclick="downloadCSV()">
+                📥 Export CSV
+            </button>
+
+            <button class="secondary" onclick="window.print()">
+                🖨️ Print
+            </button>
+
+            <button class="danger-btn" onclick="resetAll()">
+                ⟳ Reset All
+            </button>
+
+        </div>
+
+
+        <div
+            id="allocationContainer"
+            class="allocation-grid"
+            style="margin-top:22px;"
+        >
+
+            <div class="empty-state" style="grid-column:1/-1;">
+                <div class="empty-icon">⚡</div>
+                <h4>No Allocation Generated</h4>
+                <p>
+                    Complete the team and guide information,
+                    then click Random Allocate.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        NEXUS ALLOCATOR • FINAL YEAR PROJECT MANAGEMENT •
+        CLIENT-SIDE APPLICATION
+    </footer>
+
+</div>
+
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+
+<script>
+
+    /* =========================================================
+       GLOBAL DATA
+    ========================================================= */
+
+    let teams = [];
+    let guides = [];
+    let allocations = [];
+
+
+    /* =========================================================
+       INITIALIZATION
+    ========================================================= */
+
+    document.addEventListener("DOMContentLoaded", () => {
+
+        generateGuideInputs();
+
+        document
+            .getElementById("teamCount")
+            .addEventListener("change", () => {
+                generateTeams();
+            });
+
+        document
+            .getElementById("studentsPerTeam")
+            .addEventListener("change", () => {
+                generateTeams();
+            });
+
+    });
+
+
+    /* =========================================================
+       GUIDE INPUT GENERATOR
+    ========================================================= */
+
+    function generateGuideInputs() {
+
+        const count =
+            parseInt(document.getElementById("guideCount").value) || 0;
+
+        const container =
+            document.getElementById("guideInputs");
+
+        container.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+
+            const row = document.createElement("div");
+            row.className = "guide-row";
+
+            row.innerHTML = `
+                <div class="guide-number">
+                    G-${String(i + 1).padStart(2, "0")}
+                </div>
+
+                <input
+                    type="text"
+                    class="guide-name"
+                    placeholder="Faculty Guide ${i + 1}"
+                    data-guide="${i}"
+                >
+            `;
+
+            container.appendChild(row);
+        }
+
+        updateStats();
+    }
+
+
+    /* =========================================================
+       TEAM GENERATOR
+    ========================================================= */
+
+    function generateTeams() {
+
+        const teamCount =
+            parseInt(document.getElementById("teamCount").value) || 0;
+
+        const studentsPerTeam =
+            parseInt(document.getElementById("studentsPerTeam").value) || 0;
+
+        if (teamCount < 1 || studentsPerTeam < 1) {
+            showToast("Enter valid team and student counts.", "error");
+            return;
+        }
+
+        if (teamCount > 100) {
+            showToast("Maximum 100 teams allowed.", "error");
+            return;
+        }
+
+        if (studentsPerTeam > 20) {
+            showToast("Maximum 20 students per team.", "error");
+            return;
+        }
+
+        const oldTeams = [...teams];
+
+        teams = [];
+
+        for (let i = 0; i < teamCount; i++) {
+
+            const previous =
+                oldTeams[i] || {
+                    students: []
+                };
+
+            let students = [];
+
+            for (let j = 0; j < studentsPerTeam; j++) {
+
+                students.push(
+                    previous.students[j] || ""
+                );
+
+            }
+
+            teams.push({
+                id: i + 1,
+                students: students
+            });
+        }
+
+        renderTeams();
+
+        showToast(
+            `${teamCount} teams generated successfully.`,
+            "success"
+        );
+
+        updateStats();
+    }
+
+
+    /* =========================================================
+       RENDER TEAM INPUTS
+    ========================================================= */
+
+    function renderTeams() {
+
+        const container =
+            document.getElementById("teamsContainer");
+
+        container.innerHTML = "";
+
+        if (!teams.length) {
+
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">🛰️</div>
+                    <h4>No Teams</h4>
+                    <p>Generate teams to begin.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+        const grid =
+            document.createElement("div");
+
+        grid.className = "teams-grid";
+
+        teams.forEach((team, teamIndex) => {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "team-card";
+
+            let studentsHTML = "";
+
+            team.students.forEach((student, studentIndex) => {
+
+                studentsHTML += `
+                    <div class="student-input">
+
+                        <input
+                            type="text"
+                            placeholder="Student ${studentIndex + 1} full name"
+                            value="${escapeAttribute(student)}"
+                            data-team="${teamIndex}"
+                            data-student="${studentIndex}"
+                            oninput="updateStudent(this)"
+                        >
+
+                    </div>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="team-title">
+
+                    <strong>
+                        TEAM ${String(team.id).padStart(2, "0")}
+                    </strong>
+
+                    <span class="team-badge">
+                        ${team.students.length} STUDENTS
+                    </span>
+
+                </div>
+
+                ${studentsHTML}
+
+                <div class="team-meta">
+                    PROJECT UNIT // TEAM-${String(team.id).padStart(2, "0")}
+                </div>
+            `;
+
+            grid.appendChild(card);
+        });
+
+        container.appendChild(grid);
+    }
+
+
+    /* =========================================================
+       UPDATE STUDENT
+    ========================================================= */
+
+    function updateStudent(input) {
+
+        const teamIndex =
+            parseInt(input.dataset.team);
+
+        const studentIndex =
+            parseInt(input.dataset.student);
+
+        teams[teamIndex].students[studentIndex] =
+            input.value;
+
+        updateStats();
+    }
+
+
+    /* =========================================================
+       READ GUIDES
+    ========================================================= */
+
+    function readGuides() {
+
+        const inputs =
+            document.querySelectorAll(".guide-name");
+
+        guides = [];
+
+        inputs.forEach((input, index) => {
+
+            const name =
+                input.value.trim();
+
+            guides.push({
+                id: index + 1,
+                name: name
+            });
+
+        });
+
+        return guides;
+    }
+
+
+    /* =========================================================
+       VALIDATION
+    ========================================================= */
+
+    function validateData() {
+
+        if (!teams.length) {
+
+            showToast(
+                "Generate teams before allocation.",
+                "error"
+            );
+
+            return false;
+        }
+
+        readGuides();
+
+        if (!guides.length) {
+
+            showToast(
+                "Add at least one guide.",
+                "error"
+            );
+
+            return false;
+        }
+
+        const emptyGuide =
+            guides.find(g => !g.name);
+
+        if (emptyGuide) {
+
+            showToast(
+                "Please enter every guide's name.",
+                "error"
+            );
+
+            return false;
+        }
+
+        for (let i = 0; i < teams.length; i++) {
+
+            for (let j = 0; j < teams[i].students.length; j++) {
+
+                if (!teams[i].students[j].trim()) {
+
+                    showToast(
+                        `Enter Student ${j + 1} name in Team ${i + 1}.`,
+                        "error"
+                    );
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+
+    /* =========================================================
+       SHUFFLE
+    ========================================================= */
+
+    function shuffle(array) {
+
+        const result = [...array];
+
+        for (
+            let i = result.length - 1;
+            i > 0;
+            i--
+        ) {
+
+            const j =
+                Math.floor(Math.random() * (i + 1));
+
+            [
+                result[i],
+                result[j]
+            ] = [
+                result[j],
+                result[i]
+            ];
+        }
+
+        return result;
+    }
+
+
+    /* =========================================================
+       RANDOM GUIDE ALLOCATION
+       
+       Allocation is balanced:
+       Example:
+       10 teams / 3 guides
+
+       Guide 1 -> 4 teams
+       Guide 2 -> 3 teams
+       Guide 3 -> 3 teams
+    ========================================================= */
+
+    function allocateGuides() {
+
+        if (!validateData()) {
+            return;
+        }
+
+        const shuffledTeams =
+            shuffle(teams);
+
+        const shuffledGuides =
+            shuffle(guides);
+
+        allocations = [];
+
+        const totalTeams =
+            shuffledTeams.length;
+
+        const totalGuides =
+            shuffledGuides.length;
+
+        /*
+            Base number of teams each guide receives
+        */
+
+        const base =
+            Math.floor(totalTeams / totalGuides);
+
+        /*
+            Remaining teams are distributed
+            one by one to randomly shuffled guides
+        */
+
+        const remainder =
+            totalTeams % totalGuides;
+
+        let teamIndex = 0;
+
+        shuffledGuides.forEach((guide, guideIndex) => {
+
+            const guideTeamCount =
+                base + (
+                    guideIndex < remainder
+                        ? 1
+                        : 0
+                );
+
+            for (
+                let x = 0;
+                x < guideTeamCount;
+                x++
+            ) {
+
+                const team =
+                    shuffledTeams[teamIndex];
+
+                allocations.push({
+
+                    teamId: team.id,
+
+                    students: [
+                        ...team.students
+                    ],
+
+                    guideId: guide.id,
+
+                    guideName: guide.name
+
+                });
+
+                teamIndex++;
+            }
+        });
+
+        /*
+            Randomize final display order too
+        */
+
+        allocations =
+            shuffle(allocations);
+
+        renderAllocations();
+
+        updateStats();
+
+        showToast(
+            "Guide allocation completed successfully!",
+            "success"
+        );
+
+        /*
+            Scroll to result
+        */
+
+        setTimeout(() => {
+
+            document
+                .getElementById("allocationContainer")
+                .scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+        }, 200);
+    }
+
+
+    /* =========================================================
+       RENDER ALLOCATIONS
+    ========================================================= */
+
+    function renderAllocations(list = allocations) {
+
+        const container =
+            document.getElementById("allocationContainer");
+
+        container.innerHTML = "";
+
+        if (!list.length) {
+
+            container.innerHTML = `
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <div class="empty-icon">⚡</div>
+                    <h4>No Allocation Generated</h4>
+                    <p>
+                        Complete the team and guide information,
+                        then click Random Allocate.
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        list.forEach((allocation, index) => {
+
+            const card =
+                document.createElement("div");
+
+            card.className =
+                "allocation-card";
+
+            card.style.animationDelay =
+                `${index * 0.04}s`;
+
+            const students =
+                allocation.students
+                .map((student, i) => `
+                    <div class="student-item">
+                        <span>
+                            ${String(i + 1).padStart(2, "0")}
+                        </span>
+                        ${escapeHTML(student)}
+                    </div>
+                `)
+                .join("");
+
+            card.innerHTML = `
+
+                <div class="allocation-top">
+
+                    <div>
+                        <div class="team-code">
+                            TEAM-${String(allocation.teamId).padStart(2, "0")}
+                        </div>
+
+                        <div class="project-label">
+                            FINAL YEAR PROJECT TEAM
+                        </div>
+                    </div>
+
+                    <div class="guide-chip">
+                        ${escapeHTML(allocation.guideName)}
+                    </div>
+
+                </div>
+
+                <div class="student-list">
+                    ${students}
+                </div>
+            `;
+
+            container.appendChild(card);
+        });
+    }
+
+
+    /* =========================================================
+       SEARCH
+    ========================================================= */
+
+    function filterAllocations() {
+
+        const query =
+            document
+                .getElementById("searchBox")
+                .value
+                .toLowerCase()
+                .trim();
+
+        if (!query) {
+
+            renderAllocations();
+
+            return;
+        }
+
+        const filtered =
+            allocations.filter(item => {
+
+                const text =
+                    [
+                        `team-${item.teamId}`,
+                        item.guideName,
+                        ...item.students
+                    ]
+                    .join(" ")
+                    .toLowerCase();
+
+                return text.includes(query);
+            });
+
+        renderAllocations(filtered);
+    }
+
+
+    /* =========================================================
+       COPY ALLOCATION
+    ========================================================= */
+
+    async function copyAllocation() {
+
+        if (!allocations.length) {
+
+            showToast(
+                "Generate an allocation first.",
+                "error"
+            );
+
+            return;
+        }
+
+        const college =
+            document.getElementById("collegeName").value
+            || "College";
+
+        const department =
+            document.getElementById("department").value
+            || "Department";
+
+        let text = "";
+
+        text += `${college}\n`;
+        text += `${department}\n`;
+        text += `FINAL YEAR PROJECT GUIDE ALLOCATION\n`;
+        text += `${"=".repeat(55)}\n\n`;
+
+        allocations
+            .sort((a,b) => a.teamId - b.teamId)
+            .forEach(item => {
+
+                text += `TEAM ${String(item.teamId).padStart(2, "0")}\n`;
+
+                text += `Guide: ${item.guideName}\n`;
+
+                item.students.forEach(
+                    (student, index) => {
+
+                        text +=
+                            `  ${index + 1}. ${student}\n`;
+
+                    }
+                );
+
+                text += "\n";
+            });
+
+        try {
+
+            await navigator.clipboard.writeText(text);
+
+            showToast(
+                "Allocation copied to clipboard.",
+                "success"
+            );
+
+        } catch (error) {
+
+            showToast(
+                "Clipboard access unavailable.",
+                "error"
+            );
+        }
+    }
+
+
+    /* =========================================================
+       CSV EXPORT
+    ========================================================= */
+
+    function downloadCSV() {
+
+        if (!allocations.length) {
+
+            showToast(
+                "Generate an allocation first.",
+                "error"
+            );
+
+            return;
+        }
+
+        let csv =
+            "Team,Guide,Student Number,Student Name\n";
+
+        allocations
+            .sort((a,b) => a.teamId - b.teamId)
+            .forEach(item => {
+
+                item.students.forEach(
+                    (student, index) => {
+
+                        csv += [
+                            `"Team ${item.teamId}"`,
+                            `"${csvEscape(item.guideName)}"`,
+                            index + 1,
+                            `"${csvEscape(student)}"`
+                        ].join(",") + "\n";
+
+                    }
+                );
+
+            });
+
+        const blob =
+            new Blob(
+                [csv],
+                {
+                    type: "text/csv;charset=utf-8;"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const link =
+            document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            "final_year_project_guide_allocation.csv";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showToast(
+            "CSV file exported successfully.",
+            "success"
+        );
+    }
+
+
+    /* =========================================================
+       CLEAR TEAMS
+    ========================================================= */
+
+    function clearTeams() {
+
+        teams = [];
+        allocations = [];
+
+        document.getElementById("teamsContainer").innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">🛰️</div>
+                <h4>Awaiting Team Configuration</h4>
+                <p>
+                    Select the number of teams and students,
+                    then click "Generate Teams".
+                </p>
+            </div>
+        `;
+
+        document.getElementById(
+            "allocationContainer"
+        ).innerHTML = `
+            <div class="empty-state" style="grid-column:1/-1;">
+                <div class="empty-icon">⚡</div>
+                <h4>No Allocation Generated</h4>
+                <p>
+                    Complete the team and guide information,
+                    then click Random Allocate.
+                </p>
+            </div>
+        `;
+
+        updateStats();
+
+        showToast(
+            "Team data cleared.",
+            "success"
+        );
+    }
+
+
+    /* =========================================================
+       RESET EVERYTHING
+    ========================================================= */
+
+    function resetAll() {
+
+        const confirmed =
+            confirm(
+                "Reset the complete project configuration?"
+            );
+
+        if (!confirmed) return;
+
+        teams = [];
+        guides = [];
+        allocations = [];
+
+        document.getElementById("collegeName").value = "";
+        document.getElementById("department").value = "";
+        document.getElementById("academicYear").value = "";
+
+        document.getElementById("teamCount").value = 5;
+        document.getElementById("studentsPerTeam").value = 4;
+        document.getElementById("guideCount").value = 3;
+
+        generateGuideInputs();
+        clearTeams();
+
+        document.getElementById("searchBox").value = "";
+
+        showToast(
+            "System reset completed.",
+            "success"
+        );
+    }
+
+
+    /* =========================================================
+       STATISTICS
+    ========================================================= */
+
+    function updateStats() {
+
+        const totalStudents =
+            teams.reduce(
+                (total, team) =>
+                    total + team.students.length,
+                0
+            );
+
+        document.getElementById("statTeams")
+            .textContent = teams.length;
+
+        document.getElementById("statStudents")
+            .textContent = totalStudents;
+
+        document.getElementById("statGuides")
+            .textContent =
+                document.querySelectorAll(".guide-name").length;
+
+        document.getElementById("statStatus")
+            .textContent =
+                allocations.length
+                    ? "READY"
+                    : "—";
+    }
+
+
+    /* =========================================================
+       TOAST
+    ========================================================= */
+
+    function showToast(message, type = "success") {
+
+        const toast =
+            document.getElementById("toast");
+
+        toast.textContent = message;
+
+        toast.className =
+            `toast ${type} show`;
+
+        clearTimeout(
+            window.toastTimer
+        );
+
+        window.toastTimer =
+            setTimeout(() => {
+
+                toast.classList.remove("show");
+
+            }, 2800);
+    }
+
+
+    /* =========================================================
+       SECURITY / HTML ESCAPING
+    ========================================================= */
+
+    function escapeHTML(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+
+    function escapeAttribute(value) {
+
+        return escapeHTML(value);
+    }
+
+
+    function csvEscape(value) {
+
+        return String(value)
+            .replace(/"/g, '""');
+    }
+
+</script>
+
+</body>
+</html>
